@@ -1,0 +1,33 @@
+# --- Python ---
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Virtual environment ---
+.venv/
+venv/
+env/
+node_modules/
+
+# --- Env / secrets (never commit API keys) ---
+.env
+*.env
+*.env.*
+!*.env.example
+.streamlit/secrets.toml
+
+# --- Logs & runtime files ---
+*.log
+streamlit_*
+.DS_Store
+Thumbs.db
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Generated data / model artifacts (regenerate on first run) ---
+models/*.joblib
+data/megabull_instruments.csv

@@ -1,0 +1,27 @@
+{
+  "feature_columns": [
+    "age",
+    "income",
+    "savings",
+    "investment_horizon_years",
+    "age_invest_horizon_ratio",
+    "risk_appetite_Conservative",
+    "risk_appetite_Moderate",
+    "risk_appetite_Aggressive",
+    "goal_retirement",
+    "goal_wealth_growth",
+    "goal_short_term_gains"
+  ],
+  "risk_labels": [
+    "Conservative",
+    "Moderate",
+    "Aggressive"
+  ],
+  "label_to_idx": {
+    "Conservative": 0,
+    "Moderate": 1,
+    "Aggressive": 2
+  },
+  "holdout_accuracy": 0.905,
+  "trained_on": "synthetic"
+}

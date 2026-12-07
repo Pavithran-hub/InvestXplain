@@ -1,0 +1,7 @@
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# Optional - only needed if you enable MODE B (LLM tool-calling).
+# Install whichever provider you plan to use.
+# anthropic>=0.34.0
+# openai>=1.40.0

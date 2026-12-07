@@ -1,0 +1,1265 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Megabull API Key API",
+    "description": "Public API documentation for endpoints that accept the `api-key` header.\nYou can generate an API key by going to `https://trade.megabull.in`, logging in, and under Profile you can generate an API key.\nKeys expire after 1 month.\n",
+    "version": "1.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.megabull.in",
+      "description": "Megabull Production API"
+    }
+  ],
+  "security": [
+    {
+      "api-key": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "User",
+      "description": "User profile and account"
+    },
+    {
+      "name": "Market Watch",
+      "description": "Market watch and instrument lookup"
+    },
+    {
+      "name": "Order",
+      "description": "Place, modify, list and cancel orders"
+    },
+    {
+      "name": "Position",
+      "description": "Open positions"
+    },
+    {
+      "name": "Holding",
+      "description": "Holdings"
+    },
+    {
+      "name": "Report",
+      "description": "Trading and virtual money reports"
+    }
+  ],
+  "paths": {
+    "/api/order/buysell/{orderId}": {
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Modify pending order",
+        "description": "Modifies an existing pending order using the order ID in the path.\nUse the `id` returned from GET /api/order/my, place order, or a previous modify response.\nDo not send `id` in the request body.\n\n**type**: `BUY` or `SELL`\n**duration**: `MIS` (intraday) or `CNC` (delivery)\n**orderType**: `LIMIT`, `MKT`, or `SL`\n- `LIMIT` \u2192 provide `price`\n- `MKT` \u2192 market order\n- `SL` \u2192 provide `triggerPrice`\n\nUse `instrumentToken` from GET /api/marketwatch/instruments.\n",
+        "operationId": "modifyOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "description": "Order ID from GET /api/order/my or from place/modify order response",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 101
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nOrder-specific messages:\n- Script not found!\n- Invalid quantity, Please enter quantity greater than 0\n- Invalid quantity, Please enter quantity based on lot size\n- Invalid quantity, Please enter quantity lesser than 10000\n- Non tradable instrument, Please choose tradable instrument\n- Invalid trigger quantity, Please enter trigger quantity greater than 0\n- Invalid price, Please enter LIMIT price greater than 0\n- Invalid trigger Price, Please enter trigger price greater than current price\n- Invalid trigger Price, Please enter trigger price lesser than current price\n- Your Margin amount exceeded total virtual money...\n- You cannot place order on expired product\n- Sorry your order not found!\n- Sorry your order not in pending state!\n- Sorry your order cannot be cancelled!\n- Market Closed!\n- Order validation failed\n- Order service not ready\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Order modified successfully",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/order/bulk/cancel": {
+      "put": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Bulk cancel orders",
+        "description": "Cancels multiple orders by ID.\nEach array item must be an order `id` received from GET /api/order/my, place order (POST /api/order/buysell), or modify order (PUT /api/order/buysell/{orderId}).\nEach item in the response returns SUCCESS or FAILED with a message.\n",
+        "operationId": "cancelOrderBulk",
+        "requestBody": {
+          "description": "Order IDs to cancel",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "description": "Order ID",
+                  "example": 101
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nOrder-specific messages:\n- Script not found!\n- Invalid quantity, Please enter quantity greater than 0\n- Invalid quantity, Please enter quantity based on lot size\n- Invalid quantity, Please enter quantity lesser than 10000\n- Non tradable instrument, Please choose tradable instrument\n- Invalid trigger quantity, Please enter trigger quantity greater than 0\n- Invalid price, Please enter LIMIT price greater than 0\n- Invalid trigger Price, Please enter trigger price greater than current price\n- Invalid trigger Price, Please enter trigger price lesser than current price\n- Your Margin amount exceeded total virtual money...\n- You cannot place order on expired product\n- Sorry your order not found!\n- Sorry your order not in pending state!\n- Sorry your order cannot be cancelled!\n- Market Closed!\n- Order validation failed\n- Order service not ready\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Bulk cancel result per order ID",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderCancelResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/order/buysell": {
+      "post": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Place buy/sell order",
+        "description": "Places a new order for the authenticated API key user.\n\n**type**: `BUY` or `SELL`\n**duration**: `MIS` (intraday) or `CNC` (delivery)\n**orderType**: `LIMIT`, `MKT`, or `SL`\n- `LIMIT` \u2192 provide `price`\n- `MKT` \u2192 market order\n- `SL` \u2192 provide `triggerPrice`\n\nUse `instrumentToken` from GET /api/marketwatch/instruments.\n",
+        "operationId": "placeOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nOrder-specific messages:\n- Script not found!\n- Invalid quantity, Please enter quantity greater than 0\n- Invalid quantity, Please enter quantity based on lot size\n- Invalid quantity, Please enter quantity lesser than 10000\n- Non tradable instrument, Please choose tradable instrument\n- Invalid trigger quantity, Please enter trigger quantity greater than 0\n- Invalid price, Please enter LIMIT price greater than 0\n- Invalid trigger Price, Please enter trigger price greater than current price\n- Invalid trigger Price, Please enter trigger price lesser than current price\n- Your Margin amount exceeded total virtual money...\n- You cannot place order on expired product\n- Sorry your order not found!\n- Sorry your order not in pending state!\n- Sorry your order cannot be cancelled!\n- Market Closed!\n- Order validation failed\n- Order service not ready\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Order placed successfully. Response `id` can be used for modify or bulk cancel.",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/user/my": {
+      "get": {
+        "tags": [
+          "User"
+        ],
+        "summary": "Get user profile",
+        "description": "Returns profile, virtual money, premium and notification count for the API key user.",
+        "operationId": "getUserView",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "User profile",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report/virtual/{start}/{end}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Get virtual money report",
+        "description": "Returns virtual fund report between a start and end date (inclusive).\nExample: `/api/report/virtual/2026-05-31/2026-06-19`\n",
+        "operationId": "getVirtualMoneyReport",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "path",
+            "description": "Start date in yyyy-MM-dd format. Example: 2026-05-31",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-05-31"
+          },
+          {
+            "name": "end",
+            "in": "path",
+            "description": "End date in yyyy-MM-dd format. Example: 2026-06-19",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-06-19"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nReport-specific messages:\n- Data not available for this month, Please try with other month!\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Virtual money report",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report/monthly/{month}/{year}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Get monthly report",
+        "description": "Returns month-wise P&L report for the given month and year.",
+        "operationId": "getReportMonthWise",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "description": "Month number (1\u201312). Example: 6 for June",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 6
+          },
+          {
+            "name": "year",
+            "in": "path",
+            "description": "Four-digit year. Example: 2026",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "example": 2026
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nReport-specific messages:\n- Data not available for this month, Please try with other month!\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Monthly report",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report/monthly/day/{date}": {
+      "get": {
+        "tags": [
+          "Report"
+        ],
+        "summary": "Get day-wise report",
+        "description": "Returns day positions for the given trading date.",
+        "operationId": "getReportDayWise",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "description": "Date in yyyy-MM-dd format. Example: 2026-06-19",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-06-19"
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\nReport-specific messages:\n- Data not available for this month, Please try with other month!\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Day positions report",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayPositionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/position/my": {
+      "get": {
+        "tags": [
+          "Position"
+        ],
+        "summary": "Get my positions",
+        "description": "Returns open positions for the authenticated API key user.",
+        "operationId": "getPositions",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "List of positions",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PositionResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/order/my": {
+      "get": {
+        "tags": [
+          "Order"
+        ],
+        "summary": "Get my orders",
+        "description": "Returns all orders for the authenticated API key user. Use response `id` values for modify or bulk cancel.",
+        "operationId": "getOrders",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "List of open and executed orders",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCollectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/marketwatch/my": {
+      "get": {
+        "tags": [
+          "Market Watch"
+        ],
+        "summary": "Get market watch",
+        "description": "Returns the user's market watch list.",
+        "operationId": "getMarketWatch",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Market watch entries",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MarketWatchResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/marketwatch/instruments": {
+      "get": {
+        "tags": [
+          "Market Watch"
+        ],
+        "summary": "Get all tradable instruments",
+        "description": "Returns cached instruments with tradingSymbol, instrumentName and instrumentToken.",
+        "operationId": "getAllInstruments",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Instrument cache list",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentCacheResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/holding/my": {
+      "get": {
+        "tags": [
+          "Holding"
+        ],
+        "summary": "Get my holdings",
+        "description": "Returns holdings for the authenticated API key user.",
+        "operationId": "getHoldings",
+        "responses": {
+          "400": {
+            "description": "Bad request. Possible messages:\n- Oops! It looks like something went wrong.\n- Validation errors from request body (@Valid).\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Possible messages:\n- Sorry, Your login credentials appear to be incorrect.\n- Invalid or expired API key\n- Missing api-key header\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required / access denied. Possible messages:\n- Sorry, Your account needs extra privilege to access this.\n- Upgrade required messages for premium-only features.\n",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "List of holdings",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HoldingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OrderApiOrderType": {
+        "type": "string",
+        "description": "Order type exposed in API documentation",
+        "enum": [
+          "LIMIT",
+          "MKT",
+          "SL"
+        ]
+      },
+      "OrderDuration": {
+        "type": "string",
+        "description": "Order duration",
+        "enum": [
+          "MIS",
+          "CNC"
+        ]
+      },
+      "OrderRequest": {
+        "required": [
+          "duration",
+          "instrumentToken",
+          "orderType",
+          "qty",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "instrumentToken": {
+            "type": "string",
+            "description": "Instrument token from GET /api/marketwatch/instruments",
+            "example": "256265"
+          },
+          "qty": {
+            "type": "integer",
+            "description": "Quantity to trade",
+            "format": "int32",
+            "example": 50
+          },
+          "type": {
+            "$ref": "#/components/schemas/Type"
+          },
+          "duration": {
+            "$ref": "#/components/schemas/OrderDuration"
+          },
+          "orderType": {
+            "$ref": "#/components/schemas/OrderApiOrderType"
+          },
+          "price": {
+            "type": "number",
+            "description": "Limit price. Required when orderType is LIMIT.",
+            "format": "double",
+            "example": 25000.0
+          },
+          "triggerPrice": {
+            "type": "number",
+            "description": "Trigger price. Required when orderType is SL.",
+            "format": "double",
+            "example": 24800.0
+          }
+        },
+        "description": "Order request body for place and modify order APIs.\nDo not send `id` in the request body.\n"
+      },
+      "Type": {
+        "type": "string",
+        "description": "Order side",
+        "enum": [
+          "BUY",
+          "SELL"
+        ]
+      },
+      "ApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "HTTP status name",
+            "example": "BAD_REQUEST"
+          },
+          "error": {
+            "type": "string",
+            "description": "Exception type",
+            "example": "ErrorMsgException"
+          },
+          "message": {
+            "uniqueItems": true,
+            "type": "array",
+            "description": "Human-readable error messages",
+            "items": {
+              "type": "string",
+              "description": "Human-readable error messages"
+            }
+          },
+          "path": {
+            "type": "string",
+            "description": "Request path",
+            "example": "/api/order/buysell"
+          }
+        },
+        "description": "Standard API error response"
+      },
+      "OrderResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentToken": {
+            "type": "string"
+          },
+          "instrumentName": {
+            "type": "string"
+          },
+          "executionType": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lotSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "orderType": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          },
+          "createdTimestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modifiedTimestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OrderCancelResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "instrumentName": {
+            "type": "string"
+          },
+          "msg": {
+            "type": "string"
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "emailId": {
+            "type": "string"
+          },
+          "virtualMoney": {
+            "type": "number",
+            "format": "double"
+          },
+          "virtualMoneyBlocked": {
+            "type": "number",
+            "format": "double"
+          },
+          "virtualMoneyLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "brokerage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "partner": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "notificationCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "premiumType": {
+            "type": "string"
+          },
+          "premiumExpiry": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VirtualReportResponse": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ReportDayList": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pl": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ReportResponse": {
+        "type": "object",
+        "properties": {
+          "plAfterTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "plBeforeTax": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalProfit": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalLoss": {
+            "type": "number",
+            "format": "double"
+          },
+          "brokerage": {
+            "type": "number",
+            "format": "double"
+          },
+          "tax": {
+            "type": "number",
+            "format": "double"
+          },
+          "reportDayList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportDayList"
+            }
+          }
+        }
+      },
+      "DayPositionsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "pl": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgBuyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgSellPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentName": {
+            "type": "string"
+          }
+        }
+      },
+      "PositionResponse": {
+        "type": "object",
+        "properties": {
+          "instrumentToken": {
+            "type": "string"
+          },
+          "instrumentName": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lotSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "type": "string"
+          },
+          "priceAvg": {
+            "type": "number",
+            "format": "double"
+          },
+          "pl": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgBuyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgSellPrice": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "OrderCollectionResponse": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderResponse"
+            }
+          },
+          "executed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderResponse"
+            }
+          }
+        }
+      },
+      "MarketWatchResponse": {
+        "type": "object",
+        "properties": {
+          "instrumentToken": {
+            "type": "string"
+          },
+          "tradingSymbol": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "lastPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lotSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tickSize": {
+            "type": "number",
+            "format": "double"
+          },
+          "segment": {
+            "type": "string"
+          },
+          "exchange": {
+            "type": "string"
+          }
+        }
+      },
+      "InstrumentCacheResponse": {
+        "type": "object",
+        "properties": {
+          "tradingSymbol": {
+            "type": "string"
+          },
+          "instrumentName": {
+            "type": "string"
+          },
+          "instrumentToken": {
+            "type": "string"
+          }
+        }
+      },
+      "HoldingResponse": {
+        "type": "object",
+        "properties": {
+          "instrumentToken": {
+            "type": "string"
+          },
+          "instrumentName": {
+            "type": "string"
+          },
+          "lotSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "qty": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "type": {
+            "type": "string"
+          },
+          "priceAvg": {
+            "type": "number",
+            "format": "double"
+          },
+          "pl": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgBuyPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "avgSellPrice": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "api-key": {
+        "type": "apiKey",
+        "description": "API key issued from apikey_gen table",
+        "name": "api-key",
+        "in": "header"
+      }
+    }
+  }
+}

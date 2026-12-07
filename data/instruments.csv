@@ -1,0 +1,26 @@
+bucket,category,kind,name,sector,ticker
+equity,,stock,Reliance Industries,Energy,RELIANCE
+equity,,stock,HDFC Bank,BFSI,HDFCBANK
+equity,,stock,Tata Consultancy Services,IT,TCS
+equity,,stock,Infosys,IT,INFY
+equity,,stock,ITC Limited,FMCG,ITC
+equity,,stock,Asian Paints,Consumer,ASIANPAINT
+equity,,stock,Larsen and Toubro,Infra,LT
+equity,,stock,Bharti Airtel,Telecom,BHARTIARTL
+equity,,stock,Titan Company,Consumer,TITAN
+equity,,stock,Hindustan Unilever,FMCG,HINDUNILVR
+equity,,stock,Bajaj Finance,BFSI,BAJFINANCE
+equity,,stock,DLF Limited,Realty,DLF
+equity,,stock,Dixon Technologies,Electronics,DIXON
+equity,,stock,Tata Power,Energy,TATAPOWER
+equity,Large Cap Fund,fund,SBI Bluechip Fund,,SBI-BLUE
+equity,Large Cap Fund,fund,HDFC Top 100 Fund,,HDFC-EQ
+equity,Hybrid Fund,fund,ICICI Prudential Balanced Advantage,,ICICI-BAL
+equity,Mid Cap Fund,fund,Mirae Asset Midcap Fund,,MIRAE-MID
+equity,Small Cap Fund,fund,Nippon India Small Cap Fund,,NIPPON-SMALL
+debt,Corporate Bond,fund,SBI Corporate Bond Fund,,SBI-CORP-BOND
+debt,Gilt Fund,fund,ICICI Prudential Gilt Fund,,ICICI-GILT
+debt,Liquid Fund,fund,HDFC Liquid Fund,,HDFC-LIQ
+debt,Govt Security,bond,Govt of India 7.54% 2036,,GOVT-7540
+debt,Corporate Bond,bond,AAA Corporate Bond 8.2% 2031,,CORP-AA
+debt,Credit Opportunities,fund,Structured Credit Fund - HY,,HY-AA
